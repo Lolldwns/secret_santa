@@ -3,9 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "spike": "node scripts/spike.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
   }
 }

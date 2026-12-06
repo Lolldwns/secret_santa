@@ -14,6 +14,19 @@ Several agents build screens in parallel (Orca worktrees), so the boundaries bel
 - Security lives in the database (row-level security and the `join_game`, `lock_and_draw` and
   `game_state` functions in `supabase/schema.sql`), not in the UI.
 
+## Design brief
+
+- **Look:** minimalist, shadcn/ui-style, warm monochrome (stone greys on a cream background). No
+  red/green Christmas palette, no gradients, no emoji-heavy decoration.
+- **The joke is the contrast:** the UI is calm, polished and corporate; the *behaviour* is absurd.
+  Deadpan copy, straight-faced microcopy, infuriating interactions that look perfectly professional.
+- **Use the tokens and classes in `theme.css`:** colours only via `var(--…)` (never hex in screens);
+  `.card` with a `<header>` (`h1` + `p.muted`); `.field` + `label` + `input`; `button` (primary),
+  `.btn-secondary`, `.btn-outline`, `.btn-ghost`; `.actions` for a button row; `.list`, `.badge`,
+  `.muted`, `.small`, `.error` (alert box, hidden when empty).
+- **Restraint:** 14px base text, 1px borders, soft shadows, small radius, 150 ms transitions. Motion is
+  allowed for jokes and the reveal, but keep it smooth and quiet, never flashy.
+
 ## Boundaries for screen agents
 
 - **Own only your files:** your `src/screens/<screen>.js`, plus new files under
@@ -52,7 +65,7 @@ Several agents build screens in parallel (Orca worktrees), so the boundaries bel
 - **Fail loudly:** show errors to the player (the screen's `.error` element); no empty `catch`.
 - **Clean up:** return a cleanup function that clears every timer and listener your screen adds.
 - **Minimal code:** plain JS and CSS, no framework, no new dependencies without asking.
-- Use the colours and `.card` from `theme.css`; put screen-specific CSS in your own folder.
+- Follow the design brief; put screen-specific CSS in your own folder.
 - Comments explain decisions, not what the code does.
 
 ## Definition of done

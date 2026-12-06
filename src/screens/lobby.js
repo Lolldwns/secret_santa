@@ -5,10 +5,13 @@ export async function render(root, ctx) {
   const me = await ctx.api.me();
   root.innerHTML = `
     <main class="card">
-      <h1>Waiting for the elves…</h1>
-      <ul class="players"></ul>
-      ${me.is_admin ? '<button class="lock">Lock group &amp; draw</button>' : ''}
+      <header>
+        <h1>Waiting for the elves…</h1>
+        <p class="muted">The draw happens once everyone's in.</p>
+      </header>
+      <ul class="players list"></ul>
       <p class="error" role="alert"></p>
+      ${me.is_admin ? '<button class="lock">Lock group &amp; draw</button>' : ''}
     </main>`;
 
   async function update() {

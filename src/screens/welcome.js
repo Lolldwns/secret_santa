@@ -2,13 +2,24 @@
 export async function render(root, ctx) {
   root.innerHTML = `
     <main class="card">
-      <h1>Secret Santa</h1>
+      <header>
+        <h1>Secret Santa</h1>
+        <p class="muted">Pick a name and a 4-digit PIN. You'll need both to come back.</p>
+      </header>
       <form>
-        <label>Name <input name="name" required maxlength="30" /></label>
-        <label>PIN <input name="pin" required inputmode="numeric" pattern="\\d{4}" maxlength="4" /></label>
-        <button name="action" value="signup">Sign up</button>
-        <button name="action" value="login">Log in</button>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" required maxlength="30" autocomplete="nickname" />
+        </div>
+        <div class="field">
+          <label for="pin">PIN</label>
+          <input id="pin" name="pin" required inputmode="numeric" pattern="\\d{4}" maxlength="4" />
+        </div>
         <p class="error" role="alert"></p>
+        <div class="actions">
+          <button name="action" value="signup">Sign up</button>
+          <button name="action" value="login" class="btn-outline">Log in</button>
+        </div>
       </form>
     </main>`;
   const form = root.querySelector('form');

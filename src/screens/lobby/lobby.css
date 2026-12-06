@@ -1,0 +1,50 @@
+/* Lobby: readiness bar, elf ticker and the evasive lock button. */
+.lobby-progress { display: grid; gap: 8px; }
+.lobby-progress-head { display: flex; justify-content: space-between; gap: 12px; }
+.lobby-progress-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.lobby-track {
+  height: 8px;
+  overflow: hidden;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.lobby-fill {
+  height: 100%;
+  width: 0;
+  background: var(--primary);
+  border-radius: inherit;
+  transition: width 600ms ease;
+}
+
+.lobby-ticker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  overflow: hidden;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.lobby-ticker .badge { flex: none; background: var(--card); }
+.lobby-ticker-text {
+  min-width: 0;
+  transition: opacity 150ms, transform 150ms;
+}
+.lobby-ticker-text.is-swapping { opacity: 0; transform: translateY(4px); }
+
+.lobby-players > li { display: flex; align-items: center; gap: 8px; }
+.lobby-players .lobby-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* The zone gives the button room to hop sideways without leaving the card. */
+.lobby-lock-zone { display: grid; gap: 8px; }
+.lobby-lock {
+  justify-self: start;
+  transition: transform 200ms ease, background-color 150ms, opacity 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-fill, .lobby-ticker-text, .lobby-lock { transition: none; }
+}

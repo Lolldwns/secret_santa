@@ -1,0 +1,38 @@
+/* Profile screen: the age interrogation. */
+.pq-body { display: grid; gap: 16px; }
+
+.pq-body > * { animation: pq-in 150ms ease-out; }
+
+@keyframes pq-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pq-question {
+  min-height: 3em;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pq .actions > button { white-space: normal; height: auto; min-height: 36px; padding: 8px 12px; }
+
+.pq-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pq-consulting { padding: 24px 0; text-align: center; }
+
+.pq-age {
+  padding: 8px 0;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pq-question:focus-visible, .pq-age:focus-visible { box-shadow: none; outline: 2px solid var(--ring); outline-offset: 4px; border-radius: var(--radius-sm); }

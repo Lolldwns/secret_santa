@@ -2,11 +2,17 @@
 export async function render(root, ctx) {
   root.innerHTML = `
     <main class="card">
-      <h1>How old are you?</h1>
+      <header>
+        <h1>How old are you?</h1>
+        <p class="muted">For Santa's records. He's very thorough.</p>
+      </header>
       <form>
-        <input name="age" type="number" min="0" max="150" required />
-        <button>Save</button>
+        <div class="field">
+          <label for="age">Age</label>
+          <input id="age" name="age" type="number" min="0" max="150" required />
+        </div>
         <p class="error" role="alert"></p>
+        <button>Save</button>
       </form>
     </main>`;
   const form = root.querySelector('form');

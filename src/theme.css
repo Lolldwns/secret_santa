@@ -1,41 +1,191 @@
-/* Shared look. Screens use these variables and classes; only the skeleton owner changes this file. */
+/* Shared look: shadcn/ui-style minimalism in warm monochrome. Only the theme owner changes this file. */
 :root {
-  --red: #c62828;
-  --green: #1b5e20;
-  --gold: #f9a825;
-  --snow: #fffdf7;
-  --ink: #1d1d1b;
-  --radius: 16px;
-  --font: 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif;
+  /* Warm stone scale; every colour on the site comes from these. */
+  --stone-50: #fbf9f6;
+  --stone-100: #f5f2ee;
+  --stone-200: #e8e3dc;
+  --stone-300: #d6cfc6;
+  --stone-400: #a89f94;
+  --stone-500: #7a7067;
+  --stone-600: #59504a;
+  --stone-700: #443c37;
+  --stone-800: #2b2522;
+  --stone-900: #1d1916;
+
+  --background: var(--stone-50);
+  --foreground: var(--stone-900);
+  --card: #fffdfa;
+  --muted: var(--stone-100);
+  --muted-foreground: var(--stone-500);
+  --border: var(--stone-200);
+  --input: var(--stone-300);
+  --ring: var(--stone-400);
+  --primary: var(--stone-800);
+  --primary-foreground: var(--stone-50);
+  --secondary: var(--stone-100);
+  --secondary-foreground: var(--stone-800);
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-xs: 0 1px 2px rgb(29 25 22 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(29 25 22 / 0.08), 0 1px 2px rgb(29 25 22 / 0.04);
+  /* System fonts only: no third-party font requests (see CLAUDE.md security rules). */
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
+  padding: 24px 16px;
   font-family: var(--font);
-  color: var(--ink);
-  background: repeating-linear-gradient(45deg, var(--red) 0 24px, var(--snow) 24px 48px);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--foreground);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Card */
 .card {
-  width: min(92vw, 420px);
+  width: min(100%, 400px);
+  display: grid;
+  gap: 24px;
   padding: 24px;
-  background: var(--snow);
-  border: 4px solid var(--green);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 8px 0 var(--green);
+  box-shadow: var(--shadow-sm);
 }
 
-h1 { color: var(--red); margin-top: 0; }
+.card > header { display: grid; gap: 6px; }
 
-form { display: grid; gap: 12px; }
+h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
 
-input, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--ink); }
+h2 { margin: 0; font-size: 16px; font-weight: 600; }
 
-button { background: var(--gold); cursor: pointer; }
+p { margin: 0; }
 
-.error { color: var(--red); min-height: 1.2em; margin: 0; }
+.muted { color: var(--muted-foreground); }
+
+.small { font-size: 12px; }
+
+/* Forms */
+form, .stack { display: grid; gap: 16px; }
+
+.field { display: grid; gap: 8px; }
+
+label { font-size: 14px; font-weight: 500; }
+
+input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+input::placeholder { color: var(--muted-foreground); }
+
+/* Buttons: default is primary; add .btn-secondary, .btn-outline or .btn-ghost for variants. */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: background-color 150ms, box-shadow 150ms, opacity 150ms;
+}
+
+button:hover { background: var(--stone-700); }
+
+.btn-secondary { color: var(--secondary-foreground); background: var(--secondary); }
+.btn-secondary:hover { background: var(--stone-200); }
+
+.btn-outline { color: var(--foreground); background: var(--card); border-color: var(--input); }
+.btn-outline:hover { background: var(--muted); }
+
+.btn-ghost { color: var(--foreground); background: transparent; box-shadow: none; }
+.btn-ghost:hover { background: var(--muted); }
+
+button:disabled { opacity: 0.5; pointer-events: none; }
+
+.actions { display: flex; gap: 8px; }
+.actions > * { flex: 1; }
+
+/* Focus: shadcn-style soft ring, keyboard only. */
+:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px rgb(168 159 148 / 0.45);
+}
+
+/* Errors: monochrome alert, empty until a message arrives. */
+.error:empty { display: none; }
+.error {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--foreground);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--foreground);
+  border-radius: var(--radius-sm);
+}
+
+/* Lists, e.g. lobby players */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.list > li { padding: 10px 12px; }
+.list > li + li { border-top: 1px solid var(--border); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--border); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}

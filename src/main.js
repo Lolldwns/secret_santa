@@ -3,6 +3,7 @@ import './theme.css';
 import { api as realApi } from './api.js';
 import { createMockApi } from './mockApi.js';
 import { install as installEggs } from './eggs.js';
+import { startSnow } from './snow.js';
 import * as welcome from './screens/welcome.js';
 import * as profile from './screens/profile.js';
 import * as lobby from './screens/lobby.js';
@@ -45,6 +46,8 @@ const ctx = {
   mock: Boolean(mock),
 };
 
+// Snow lives outside #app so it keeps falling, uninterrupted, as screens change.
+startSnow(document.body);
 installEggs(ctx);
 refresh().catch((err) => {
   root.textContent = `Santa's sleigh crashed: ${err.message}`;

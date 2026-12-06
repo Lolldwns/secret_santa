@@ -1,5 +1,10 @@
 // Welcome: one Log in button that also signs up newcomers who arrived with the invite link.
 import { startSnow } from './welcome/snow.js';
+import { mountPinPad } from './welcome/pinpad.js';
+import { makeShy } from './welcome/shy.js';
+import './welcome/welcome.css';
+
+const FESTIVE = /\b(santa|elf|jolly|holly|ivy|merry|noel|tinsel|snow\w*|reindeer|mistletoe|frost\w*|carol|star|bell|gift|present|sleigh|cracker)\b/i;
 
 export async function render(root, ctx) {
   root.innerHTML = `
@@ -8,25 +13,54 @@ export async function render(root, ctx) {
         <h1>Secret Santa</h1>
         <p class="muted">Pick a name and a 4-digit PIN. You'll need both to come back.</p>
       </header>
-      <form>
+      <form novalidate>
         <div class="field">
           <label for="name">Name</label>
           <input id="name" name="name" required maxlength="30" autocomplete="nickname" />
+          <p class="muted small" id="name-policy" aria-live="polite"></p>
         </div>
         <div class="field">
           <label for="pin">PIN</label>
-          <input id="pin" name="pin" required inputmode="numeric" pattern="\\d{4}" maxlength="4" />
+          <input id="pin" name="pin" type="password" readonly aria-describedby="pin-note" />
+          <div class="pinpad" role="group" aria-label="PIN keypad"></div>
+          <p class="muted small" id="pin-note">For your security, the keypad is re-randomised after every press.</p>
         </div>
         <p class="error" role="alert"></p>
-        <div class="actions">
+        <div class="actions shy">
           <button>Log in</button>
         </div>
       </form>
     </main>`;
   const form = root.querySelector('form');
+  const nameInput = form.querySelector('#name');
+  const pinInput = form.querySelector('#pin');
+  const policy = form.querySelector('#name-policy');
+  const error = root.querySelector('.error');
+  // The name policy rejects exactly one attempt, then accepts anything.
+  let policyEnforced = false;
+
+  function onNameInput() {
+    if (!policyEnforced) return;
+    policy.textContent = FESTIVE.test(nameInput.value)
+      ? 'Update: festive words are no longer permitted. We will allow it this once.'
+      : 'Any name is now acceptable, pending review.';
+  }
+  nameInput.addEventListener('input', onNameInput);
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const { name, pin } = Object.fromEntries(new FormData(form));
+    if (!name.trim()) return void (error.textContent = 'Name is required.');
+    if (!policyEnforced) {
+      policyEnforced = true;
+      error.textContent = FESTIVE.test(name)
+        ? 'Names may not contain festive words. This is a professional environment.'
+        : 'Per the updated naming policy, names must contain at least one festive word (e.g. Jolly, Tinsel).';
+      return;
+    }
+    // The input is read-only, so the browser won't validate it; check the length here.
+    if (!/^\d{4}$/.test(pin)) return void (error.textContent = 'PIN must be exactly 4 digits.');
+    error.textContent = '';
     const invite = ctx.invite();
     try {
       try {
@@ -45,8 +79,15 @@ export async function render(root, ctx) {
       if (!(await ctx.api.me()) && invite) await ctx.api.join(name, invite);
       await ctx.refresh();
     } catch (err) {
-      root.querySelector('.error').textContent = err.message;
+      error.textContent = err.message;
     }
   });
-  return startSnow(root);
+
+  const stops = [
+    mountPinPad(form.querySelector('.pinpad'), pinInput),
+    makeShy(form.querySelector('.actions button')),
+    () => nameInput.removeEventListener('input', onNameInput),
+    startSnow(root),
+  ];
+  return () => stops.forEach((stop) => stop());
 }

@@ -27,6 +27,7 @@ const MARKUP = `
       <p class="muted">Unwrap it at your own pace. Your pace is being measured.</p>
     </header>
     <section class="reveal-gate">
+      <ul class="list reveal-players"></ul>
       <div class="reveal-gate-zone">
         <button type="button" class="reveal-gate-btn">Show me who I've got</button>
       </div>
@@ -68,8 +69,10 @@ export async function render(root, ctx) {
   };
 
   let match;
+  let players;
+  let me;
   try {
-    match = await ctx.api.myMatch();
+    [match, players, me] = await Promise.all([ctx.api.myMatch(), ctx.api.players(), ctx.api.me()]);
   } catch (err) {
     $('.reveal-gate').remove();
     $('.reveal-stage').hidden = false;
@@ -80,6 +83,9 @@ export async function render(root, ctx) {
     on(retry, 'click', () => ctx.refresh());
     return cleanup;
   }
+
+  // The lobby's list stays on screen above the gate, so everyone can see who's in the draw.
+  $('.reveal-players').replaceChildren(...players.map((p) => playerRow(p, me)));
 
   // Names and ages come from other players: textContent only.
   if (match) {
@@ -271,6 +277,14 @@ export async function render(root, ctx) {
   }
 
   return cleanup;
+}
+
+function playerRow(p, me) {
+  const li = document.createElement('li');
+  li.append(Object.assign(document.createElement('span'), { className: 'reveal-player-name', textContent: p.name }));
+  if (p.user_id === me?.user_id) li.append(Object.assign(document.createElement('span'), { className: 'badge', textContent: 'You' }));
+  if (p.is_admin) li.append(Object.assign(document.createElement('span'), { className: 'badge', textContent: 'Admin' }));
+  return li;
 }
 
 // Corporate gift wrap: striped paper, a ribbon, and a label nobody reads.

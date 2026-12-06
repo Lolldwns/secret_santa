@@ -12,15 +12,20 @@ const STATUSES = [
   'Toilets blocked by James and Theo',
   'Biscuits James has eaten and blamed on someone else',
   "Inches of hair on Jack's head",
-];
-const SETBACKS = [
+  "Percent of Myles's life spent under 2500m altitude",
+  'Hours slept by Hywel',
+  'Food eaten by Hywel',
+  'Times where literally what would we have done without Charlie',
+];const SETBACKS = [
   'Pouches of baccy lost by Theo',
   "Sainsbury's Adi can go to",
   'Airport lounges Charlie has been to and not told us about',
   'Moo-off wins against Hywel',
   'Conversations where Theo is listening to me and not the phone jammed against his ear',
-];
-const DODGE_LINES = ['Lock group & draw', 'Are you sure?', 'Really sure?'];
+  'Beds slept in by the boys',
+  'Times Sylve has failed to utterly amaze me',
+  "Times Neesh's Xmas meals have failed to utterly amaze me",
+];const DODGE_LINES = ['Lock group & draw', 'Are you sure?', 'Really sure?'];
 
 function friendlyLockError(message) {
   if (/at least 3 players/i.test(message)) {

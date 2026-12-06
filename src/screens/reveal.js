@@ -165,7 +165,7 @@ export async function render(root, ctx) {
       ? 'Budget, taste and discretion remain your responsibility.'
       : 'No celebration has been budgeted for this outcome.';
     $('.reveal-status').textContent = match
-      ? `Unwrapping complete: you are buying for ${match.name}. Please act normal around them.`
+      ? `Unwrapping complete: you are buying for ${match.name}. If you have Loll, the budget is £500.`
       : 'Unwrapping complete. The box was empty.';
     if (match && !reducedMotion) celebrate();
   }

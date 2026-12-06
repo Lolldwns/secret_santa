@@ -24,6 +24,9 @@ Several agents build screens in parallel (Orca worktrees), so the boundaries bel
   `.card` with a `<header>` (`h1` + `p.muted`); `.field` + `label` + `input`; `button` (primary),
   `.btn-secondary`, `.btn-outline`, `.btn-ghost`; `.actions` for a button row; `.list`, `.badge`,
   `.muted`, `.small`, `.error` (alert box, hidden when empty).
+- **Elf's voice:** jokey notes go in a `.note` box via `createElfWriter()` from `src/elf.js`
+  (`elf.write(el, text)` types `Elf: “…”` live; return `elf.stop` in your cleanup). Real errors stay
+  plain in `.error`.
 - **Restraint:** 14px base text, 1px borders, soft shadows, small radius, 150 ms transitions. Motion is
   allowed for jokes and the reveal, but keep it smooth and quiet, never flashy.
 
@@ -32,7 +35,7 @@ Several agents build screens in parallel (Orca worktrees), so the boundaries bel
 - **Own only your files:** your `src/screens/<screen>.js`, plus new files under
   `src/screens/<screen>/` (CSS, images, helpers) imported from it.
 - **Never edit** `src/api.js`, `src/mockApi.js`, `src/main.js`, `src/theme.css`, `src/auth.js`,
-  `src/config.js`, `src/snow.js`, `src/snow.css`, `supabase/`, `scripts/`, `package.json`, `CLAUDE.md` or the workflow. If you
+  `src/config.js`, `src/snow.js`, `src/snow.css`, `src/elf.js`, `src/elf.css`, `supabase/`, `scripts/`, `package.json`, `CLAUDE.md` or the workflow. If you
   need a change there, stop and say what and why.
 - **Never touch the live database.** Develop with `npm run dev` and open
   `http://localhost:5173/secret_santa/?mock=<scenario>` (`new`, `joined`, `lobby`, `admin`,

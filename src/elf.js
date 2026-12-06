@@ -1,4 +1,5 @@
-// Writes a note from "Elf" into an alert box one character at a time, like a live chat.
+// Writes a note from "Elf" into a box one character at a time, like a live chat. Shared by all screens.
+import './elf.css';
 const CHAR_MS = 28;
 
 export function createElfWriter() {

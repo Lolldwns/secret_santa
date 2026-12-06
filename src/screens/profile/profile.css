@@ -1,0 +1,37 @@
+/* Profile screen: questionnaire and age confirmation. */
+.profile-question {
+  min-height: 48px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.profile-question:focus-visible { box-shadow: none; }
+
+.profile-enter { animation: profile-fade 150ms ease-out; }
+
+@keyframes profile-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.profile-age {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-age:focus-visible { box-shadow: none; }
+
+.profile-age .muted {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* The base button rule sets display, which would override the hidden attribute. */
+.profile [hidden] { display: none; }

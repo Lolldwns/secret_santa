@@ -74,3 +74,16 @@
   height: 100%;
   pointer-events: none;
 }
+
+/* The gate button hops sideways inside its zone, like the lobby's lock button. */
+.reveal-gate { display: grid; gap: 8px; }
+.reveal-gate-zone { display: grid; }
+.reveal-gate-btn {
+  justify-self: start;
+  transition: transform 200ms ease, background-color 150ms;
+}
+.reveal [hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-gate-btn { transition: none; }
+}

@@ -1,10 +1,15 @@
 // Reveal: scratch the wrapping off (or delegate it) to see who you're buying for.
 import './reveal/reveal.css';
+import { createElfWriter } from '../elf.js';
 
 const CLEAR_TARGET = 0.55;
 const BRUSH_PX = 44;
 const CONFETTI_COUNT = 48;
 const CONFETTI_MS = 2200;
+// Same evasive behaviour as the lobby's lock button: two dodges, then it gives in.
+const DODGES = 2;
+const GATE_LINES = ["Show me who I've got", 'Are you sure?', 'Really sure?'];
+const THANKS = "Thank you for participating! Can't wait to see you lovely people!";
 
 // Deadpan appraisal of the player's scratching, keyed by fraction cleared.
 const REMARKS = [
@@ -21,6 +26,14 @@ const MARKUP = `
       <h1>Your assignment is ready</h1>
       <p class="muted">Unwrap it at your own pace. Your pace is being measured.</p>
     </header>
+    <section class="reveal-gate">
+      <div class="reveal-gate-zone">
+        <button type="button" class="reveal-gate-btn">Show me who I've got</button>
+      </div>
+      <p class="reveal-gate-hint muted small"></p>
+    </section>
+    <div class="reveal-stage stack" hidden>
+    <p class="note reveal-thanks"></p>
     <div class="gift">
       <div class="gift-prize" aria-hidden="true">
         <p class="muted small">You are Secret Santa for</p>
@@ -34,10 +47,11 @@ const MARKUP = `
       <div class="reveal-meter"><span></span></div>
     </div>
     <p class="reveal-status small muted" role="status"></p>
-    <p class="error" role="alert"></p>
     <div class="actions">
       <button type="button" class="btn-outline reveal-delegate">Unwrap it for me</button>
     </div>
+    </div>
+    <p class="error" role="alert"></p>
   </main>`;
 
 export async function render(root, ctx) {
@@ -46,15 +60,19 @@ export async function render(root, ctx) {
   const listeners = new AbortController();
   const on = (el, type, fn) => el.addEventListener(type, fn, { signal: listeners.signal });
   let frame = 0;
+  const elf = createElfWriter();
   const cleanup = () => {
     listeners.abort();
     cancelAnimationFrame(frame);
+    elf.stop();
   };
 
   let match;
   try {
     match = await ctx.api.myMatch();
   } catch (err) {
+    $('.reveal-gate').remove();
+    $('.reveal-stage').hidden = false;
     $('.gift').remove();
     $('.error').textContent = `The present is stuck in customs: ${err.message}`;
     const retry = $('.reveal-delegate');
@@ -78,12 +96,41 @@ export async function render(root, ctx) {
 
   const canvas = $('.gift-wrap');
   const g = canvas.getContext('2d', { willReadFrequently: true });
-  const { width: W, height: H } = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(W * dpr);
-  canvas.height = Math.round(H * dpr);
-  g.scale(dpr, dpr);
-  paintWrapping(g, W, H, token);
+  let W = 0;
+  let H = 0;
+  // Sized only once the present is on screen: a hidden canvas measures 0 × 0.
+  function paintPresent() {
+    ({ width: W, height: H } = canvas.getBoundingClientRect());
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    g.scale(dpr, dpr);
+    paintWrapping(g, W, H, token);
+  }
+
+  // The gate: a button that dodges twice before letting them see the present.
+  const gateBtn = $('.reveal-gate-btn');
+  const gateZone = $('.reveal-gate-zone');
+  const gateHint = $('.reveal-gate-hint');
+  let dodges = 0;
+  // Driven by click attempts too, so touch and keyboard users get the joke and the third attempt lands.
+  function dodge() {
+    dodges += 1;
+    const room = Math.max(0, gateZone.clientWidth - gateBtn.offsetWidth);
+    const x = dodges === 1 ? room : Math.round(room * 0.4);
+    gateBtn.style.transform = `translateX(${x}px)`;
+    gateBtn.textContent = GATE_LINES[dodges];
+    gateHint.textContent = dodges === 1 ? 'The button is shy. Try again.' : 'One more time, with conviction.';
+  }
+  on(gateBtn, 'pointerenter', (e) => {
+    if (e.pointerType === 'mouse' && dodges < DODGES) dodge();
+  });
+  on(gateBtn, 'click', () => {
+    if (dodges < DODGES) return dodge();
+    $('.reveal-gate').remove();
+    $('.reveal-stage').hidden = false;
+    paintPresent();
+  });
 
   let open = false;
   let scratching = false;
@@ -167,6 +214,7 @@ export async function render(root, ctx) {
     $('.reveal-status').textContent = match
       ? `Unwrapping complete: you are buying for ${match.name}. If you have Loll, the budget is £500.`
       : 'Unwrapping complete. The box was empty.';
+    elf.write($('.reveal-thanks'), THANKS);
     if (match && !reducedMotion) celebrate();
   }
 
@@ -243,8 +291,8 @@ function paintWrapping(g, w, h, token) {
   g.fillRect(w / 2 - 9, 0, 18, h);
   g.fillRect(0, h / 2 - 9, w, 18);
 
-  const labelW = 164;
-  const labelH = 52;
+  const labelW = 140;
+  const labelH = 36;
   g.fillStyle = token('--card');
   g.beginPath();
   g.roundRect(w / 2 - labelW / 2, h / 2 - labelH / 2, labelW, labelH, 6);
@@ -254,9 +302,6 @@ function paintWrapping(g, w, h, token) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillStyle = token('--stone-800');
-  g.font = `600 12px ${font}`;
-  g.fillText('DO NOT OPEN', w / 2, h / 2 - 8);
-  g.fillStyle = token('--stone-500');
-  g.font = `400 11px ${font}`;
-  g.fillText('Scratch to unwrap', w / 2, h / 2 + 10);
+  g.font = `500 12px ${font}`;
+  g.fillText('Scratch to unwrap', w / 2, h / 2);
 }

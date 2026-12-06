@@ -28,8 +28,19 @@ alter table public.assignments enable row level security;
 -- game has no policies and no grants: clients never see the invite code, only game_state().
 revoke all on public.game from anon, authenticated;
 
-create policy "players are visible to signed-in users" on public.players
-  for select to authenticated using (true);
+-- Only people who have joined may read the player list: anyone can create a login without the invite.
+-- SECURITY DEFINER stops the policy recursing into itself when it checks the players table.
+create function public.is_player()
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.players where user_id = auth.uid());
+$$;
+revoke execute on function public.is_player() from public, anon;
+grant execute on function public.is_player() to authenticated;
+
+create policy "players are visible to players" on public.players
+  for select to authenticated using ((select public.is_player()));
 create policy "players edit own row" on public.players
   for update to authenticated
   using (user_id = (select auth.uid()))

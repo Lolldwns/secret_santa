@@ -1,9 +1,8 @@
-// Lobby: who has joined, a readiness bar that loses its nerve, elf grievances, and the admin's lock button.
+// Lobby: who has joined, a readiness bar that loses its nerve, and the admin's lock button.
 import './lobby/lobby.css';
 
 const POLL_MS = 4000;
 const PROGRESS_MS = 1800;
-const TICKER_MS = 4500;
 const DODGES = 2;
 
 const STATUSES = [
@@ -23,19 +22,6 @@ const SETBACKS = [
   'Chimney access denied',
 ];
 
-const GRIEVANCES = [
-  'Workshop floor: wrapping paper is 40% sellotape by weight.',
-  'Logistics: sleigh still running on last year’s firmware.',
-  'HR: elf morale steady at “fine”.',
-  'Facilities: the North Pole is, once again, cold.',
-  'Union rep: please stop calling it “elf-service”.',
-  'Quality: every gift passed inspection. We did not inspect them.',
-  'Comms: nobody read the memo about the memo.',
-  'Reindeer ops: Comet requests a lane change. Denied.',
-  'Finance: the coal budget is under review.',
-  'IT: have you tried turning Christmas off and on again?',
-];
-
 const DODGE_LINES = ['Lock group & draw', 'Are you sure?', 'Really sure?'];
 
 function friendlyLockError(message) {
@@ -51,7 +37,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export async function render(root, ctx) {
   const me = await ctx.api.me();
   root.innerHTML = `
-    <main class="card">
+    <main class="card lobby">
       <header>
         <h1>Waiting for the elves…</h1>
         <p class="muted">The draw happens once everyone's in.</p>
@@ -65,10 +51,6 @@ export async function render(root, ctx) {
           <div class="lobby-fill"></div>
         </div>
       </section>
-      <div class="lobby-ticker small">
-        <span class="badge">Elf comms</span>
-        <span class="lobby-ticker-text"></span>
-      </div>
       <ul class="players list lobby-players"></ul>
       <p class="error" role="alert"></p>
       ${me.is_admin ? `
@@ -105,20 +87,6 @@ export async function render(root, ctx) {
   }
   stepProgress();
   timers.push(setInterval(stepProgress, PROGRESS_MS));
-
-  const tickerText = root.querySelector('.lobby-ticker-text');
-  let grievance = Math.floor(Math.random() * GRIEVANCES.length);
-  let swapTimer;
-  tickerText.textContent = GRIEVANCES[grievance];
-  function nextGrievance() {
-    grievance = (grievance + 1) % GRIEVANCES.length;
-    tickerText.classList.add('is-swapping');
-    swapTimer = setTimeout(() => {
-      tickerText.textContent = GRIEVANCES[grievance];
-      tickerText.classList.remove('is-swapping');
-    }, 150);
-  }
-  timers.push(setInterval(nextGrievance, TICKER_MS));
 
   function playerRow(p) {
     const li = document.createElement('li');
@@ -185,7 +153,6 @@ export async function render(root, ctx) {
   return () => {
     stopped = true;
     timers.forEach((t) => clearInterval(t));
-    clearTimeout(swapTimer);
     listeners.abort();
   };
 }

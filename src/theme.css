@@ -46,6 +46,7 @@ body {
   display: grid;
   /* Top-anchored, not vertically centred: screens differ in height, and centring made the card jump. */
   place-items: start center;
+  align-content: start;
   padding: clamp(24px, 12vh, 120px) 16px 24px;
   font-family: var(--font);
   font-size: 14px;
@@ -54,6 +55,9 @@ body {
   background: var(--background);
   -webkit-font-smoothing: antialiased;
 }
+
+/* The lobby sits in the middle of the page; the owner asked for it, and its height is stable. */
+body:has(.lobby) { align-content: center; padding-top: 24px; }
 
 /* Fixed column width so every screen's card lines up exactly. */
 #app { width: min(100%, 400px); }
@@ -153,9 +157,9 @@ button:disabled { opacity: 0.5; pointer-events: none; }
   box-shadow: 0 0 0 3px rgb(168 159 148 / 0.45);
 }
 
-/* Errors: monochrome alert, empty until a message arrives. */
-.error:empty { display: none; }
-.error {
+/* Errors and Elf notes: monochrome alert box, hidden until a message arrives. */
+.error:empty, .note:empty { display: none; }
+.error, .note {
   padding: 10px 12px;
   font-size: 13px;
   color: var(--foreground);

@@ -1,13 +1,14 @@
 // Profile: Santa's Age Verification Questionnaire, a yes/no interview that bisects to the player's age.
 import './profile/profile.css';
 import * as q from './profile/questionnaire.js';
+import { createElfWriter } from '../elf.js';
 
 export async function render(root, ctx) {
   root.innerHTML = `
     <main class="card profile">
       <header>
         <h1>Age verification</h1>
-        <p class="muted">Santa's records team has a few short questions. Please read each one carefully.</p>
+        <p class="note" data-intro></p>
       </header>
       <section class="stack" data-stage="ask">
         <p class="small muted" data-progress></p>
@@ -18,7 +19,7 @@ export async function render(root, ctx) {
       <section class="stack" data-stage="confirm" hidden>
         <p class="muted">Based on your answers, our records indicate you are</p>
         <p class="profile-age" tabindex="-1"><span data-age></span> <span class="muted">years old</span></p>
-        <p class="small muted">This will be shared with Santa and cannot be disputed with Santa.</p>
+        <p class="note" data-ownership></p>
         <div class="actions">
           <button type="button" data-save>Save age</button>
           <button type="button" class="btn-outline" data-restart>Start over</button>
@@ -36,6 +37,9 @@ export async function render(root, ctx) {
   const save = $('[data-save]');
   const error = $('.error');
 
+  const elf = createElfWriter();
+  elf.write($('[data-intro]'), "Before we start, the almighty Loll needs to just make sure you're old enough to participate. This will only take a few seconds.");
+
   let state = q.start();
   let question = null;
 
@@ -47,6 +51,7 @@ export async function render(root, ctx) {
     if (done) {
       $('[data-age]').textContent = String(state.lo);
       $('.profile-age').focus();
+      elf.write($('[data-ownership]'), 'This information now belongs to the almighty Loll, and unfortunately no longer belongs to you.');
       return;
     }
     question = q.nextQuestion(state);
@@ -101,4 +106,5 @@ export async function render(root, ctx) {
   });
 
   show();
+  return elf.stop;
 }

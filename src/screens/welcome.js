@@ -1,7 +1,7 @@
 // Welcome: one Log in button that also signs up newcomers who arrived with the invite link.
 import { mountPinPad } from './welcome/pinpad.js';
 import { makeShy } from './welcome/shy.js';
-import { createElfWriter } from './welcome/elf.js';
+import { createElfWriter } from '../elf.js';
 import './welcome/welcome.css';
 
 const FESTIVE = /\b(santa|elf|jolly|holly|ivy|merry|noel|tinsel|snow\w*|reindeer|mistletoe|frost\w*|carol|star|bell|gift|present|sleigh|cracker)\b/i;

@@ -43,15 +43,6 @@ const players = [];
 for (const x of ['A', 'B', 'C', 'D']) players.push(await signUp(`Spike ${run} ${x}`));
 const [admin, bob] = players;
 
-const existing = await admin.sb.from('players').select('user_id');
-if (existing.error) {
-  console.error(`cannot read players: ${existing.error.message}`);
-  process.exit(1);
-}
-if (existing.data.length !== 0) {
-  console.error(`players table has ${existing.data.length} rows: run supabase/reset.sql first.`);
-  process.exit(1);
-}
 
 let r = await admin.sb.rpc('join_game', { p_name: admin.name, p_invite: 'wrong-code' });
 rejects('wrong invite code is rejected', r, /wrong invite code/);
@@ -60,7 +51,16 @@ for (const p of players) {
   r = await p.sb.rpc('join_game', { p_name: p.name, p_invite: invite });
   check(`${p.name} joins`, !r.error, r.error?.message);
   p.row = r.data;
+  // Only the very first joiner of an empty game is made admin; anything else means leftover data.
+  if (p === admin && r.data?.is_admin === false) {
+    console.error('Players already exist: run supabase/reset.sql first.');
+    process.exit(1);
+  }
 }
+const outsider = await signUp(`Spike ${run} Outsider`);
+r = await outsider.sb.from('players').select('user_id');
+check('a login without joining cannot read players', !r.error && r.data?.length === 0, r.error?.message ?? `${r.data?.length} rows`);
+
 check('first joiner is admin', players[0].row?.is_admin === true);
 check('later joiners are not admin', players.slice(1).every((p) => p.row?.is_admin === false));
 

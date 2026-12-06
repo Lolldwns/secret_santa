@@ -36,15 +36,17 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* Reserve the scrollbar's space so the card doesn't jump sideways when a screen gets taller. */
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  place-items: center;
-  padding: 24px 16px;
+  /* Top-anchored, not vertically centred: screens differ in height, and centring made the card jump. */
+  place-items: start center;
+  padding: clamp(24px, 12vh, 120px) 16px 24px;
   font-family: var(--font);
   font-size: 14px;
   line-height: 1.5;
@@ -53,9 +55,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Fixed column width so every screen's card lines up exactly. */
+#app { width: min(100%, 400px); }
+
 /* Card */
 .card {
-  width: min(100%, 400px);
+  width: 100%;
   display: grid;
   gap: 24px;
   padding: 24px;

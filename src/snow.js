@@ -1,4 +1,4 @@
-// ASCII snowfall on a canvas behind the welcome card; flakes scatter away from the pointer.
+// ASCII snowfall on a canvas behind every screen; flakes scatter away from the pointer.
 import './snow.css';
 
 const GLYPHS = ['*', '+', '.', '*', 'x'];
@@ -25,8 +25,8 @@ export function startSnow(host) {
     canvas.width = innerWidth * dpr;
     canvas.height = innerHeight * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Density scales with area so phones aren't buried and big screens aren't bare.
-    const count = Math.round((innerWidth * innerHeight) / (reduced ? 30000 : 12000));
+    // Density scales with area so phones aren't buried and big screens aren't bare (owner asked for +20%).
+    const count = Math.round((innerWidth * innerHeight) / (reduced ? 25000 : 10000));
     flakes = Array.from({ length: count }, () => makeFlake(Math.random() * innerHeight));
   }
 

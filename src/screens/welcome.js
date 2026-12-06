@@ -1,7 +1,7 @@
 // Welcome: one Log in button that also signs up newcomers who arrived with the invite link.
-import { startSnow } from './welcome/snow.js';
 import { mountPinPad } from './welcome/pinpad.js';
 import { makeShy } from './welcome/shy.js';
+import { createElfWriter } from './welcome/elf.js';
 import './welcome/welcome.css';
 
 const FESTIVE = /\b(santa|elf|jolly|holly|ivy|merry|noel|tinsel|snow\w*|reindeer|mistletoe|frost\w*|carol|star|bell|gift|present|sleigh|cracker)\b/i;
@@ -23,7 +23,7 @@ export async function render(root, ctx) {
           <label for="pin">PIN</label>
           <input id="pin" name="pin" type="password" readonly aria-describedby="pin-note" />
           <div class="pinpad" role="group" aria-label="PIN keypad"></div>
-          <p class="muted small" id="pin-note">For your security, the keypad is re-randomised after every press.</p>
+          <p class="muted small" id="pin-note">Please refrain from smashing your screen, no matter how frustrating this is!</p>
         </div>
         <p class="error" role="alert"></p>
         <div class="actions shy">
@@ -36,14 +36,25 @@ export async function render(root, ctx) {
   const pinInput = form.querySelector('#pin');
   const policy = form.querySelector('#name-policy');
   const error = root.querySelector('.error');
+  const submit = form.querySelector('.actions button');
+  const elf = createElfWriter();
   // The name policy rejects exactly one attempt, then accepts anything.
   let policyEnforced = false;
 
+  let reversed = false;
   function onNameInput() {
-    if (!policyEnforced) return;
-    policy.textContent = FESTIVE.test(nameInput.value)
-      ? 'Update: festive words are no longer permitted. We will allow it this once.'
-      : 'Any name is now acceptable, pending review.';
+    // Any edit unlocks Log in, even one typed back to the original: returning players must keep their real name.
+    submit.disabled = false;
+    if (!policyEnforced || reversed) return;
+    if (FESTIVE.test(nameInput.value)) {
+      // Once the reversal lands it stays put under the name, in the alert style, replacing the original policy box.
+      reversed = true;
+      error.textContent = '';
+      policy.className = 'error';
+      elf.write(policy, "Hmm, he doesn't really like your name but he says you can come through because he pities you.");
+    } else {
+      policy.textContent = 'Any name is now acceptable, pending review.';
+    }
   }
   nameInput.addEventListener('input', onNameInput);
 
@@ -51,11 +62,13 @@ export async function render(root, ctx) {
     e.preventDefault();
     const { name, pin } = Object.fromEntries(new FormData(form));
     if (!name.trim()) return void (error.textContent = 'Name is required.');
+    if (submit.disabled) return;
     if (!policyEnforced) {
       policyEnforced = true;
-      error.textContent = FESTIVE.test(name)
+      submit.disabled = true;
+      elf.write(error, FESTIVE.test(name)
         ? 'Names may not contain festive words. This is a professional environment.'
-        : 'Per the updated naming policy, names must contain at least one festive word (e.g. Jolly, Tinsel).';
+        : 'Uh oh… Just got off the phone with the almighty Loll, he says names must now contain at least one festive word (e.g. Jolly, Tinsel).');
       return;
     }
     // The input is read-only, so the browser won't validate it; check the length here.
@@ -85,9 +98,9 @@ export async function render(root, ctx) {
 
   const stops = [
     mountPinPad(form.querySelector('.pinpad'), pinInput),
-    makeShy(form.querySelector('.actions button')),
+    makeShy(submit),
     () => nameInput.removeEventListener('input', onNameInput),
-    startSnow(root),
+    elf.stop,
   ];
   return () => stops.forEach((stop) => stop());
 }

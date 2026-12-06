@@ -1,7 +1,7 @@
 /* Lobby: readiness bar and the evasive lock button. */
 .lobby-progress { display: grid; gap: 8px; }
 .lobby-progress-head { display: flex; justify-content: space-between; gap: 12px; }
-.lobby-progress-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.lobby-progress-value { flex: none; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .lobby-track {
   height: 8px;
@@ -15,8 +15,12 @@
   width: 0;
   background: var(--primary);
   border-radius: inherit;
-  transition: width 600ms ease;
+  transition: width 1600ms ease-in-out, background-color 300ms;
 }
+
+/* Falling: a lighter bar and muted figure, so a setback is obvious without leaving the monochrome palette. */
+.lobby-progress.is-falling .lobby-fill { background: var(--stone-400); }
+.lobby-progress.is-falling .lobby-progress-value { color: var(--muted-foreground); }
 
 .lobby-players > li { display: flex; align-items: center; gap: 8px; }
 .lobby-players .lobby-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }

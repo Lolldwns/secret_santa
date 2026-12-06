@@ -77,6 +77,8 @@ export async function render(root, ctx) {
     b.className = 'btn-outline';
     b.textContent = label;
     b.addEventListener('click', () => {
+      // The intro has done its job once they've answered; it doesn't come back with Previous.
+      $('[data-intro]').hidden = true;
       state = q.answer(state, question, value);
       show();
     });

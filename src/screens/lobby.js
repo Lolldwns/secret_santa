@@ -2,26 +2,24 @@
 import './lobby/lobby.css';
 
 const POLL_MS = 4000;
-const PROGRESS_MS = 1800;
+// Slow enough to read each line and see which way the bar moved.
+const PROGRESS_MS = 3500;
 const DODGES = 2;
 
 const STATUSES = [
-  'Counting reindeer',
-  'Untangling fairy lights',
-  'Re-counting reindeer',
-  'Consulting the naughty list',
-  'Reticulating sleigh bells',
-  'Awaiting sign-off from Legal',
-  'Re-wrapping a suspiciously shaped gift',
+  'Pies eaten by Neesh',
+  'Undellable factor increase for Hywel',
+  'Toilets blocked by James and Theo',
+  'Biscuits James has eaten and blamed on someone else',
+  "Inches of hair on Jack's head",
 ];
-
 const SETBACKS = [
-  'Rudolph has called in sick',
-  'An elf found a typo in the list',
-  'Tinsel shortage reported',
-  'Chimney access denied',
+  'Pouches of baccy lost by Theo',
+  "Sainsbury's Adi can go to",
+  'Airport lounges Charlie has been to and not told us about',
+  'Moo-off wins against Hywel',
+  'Conversations where Theo is listening to me and not the phone jammed against his ear',
 ];
-
 const DODGE_LINES = ['Lock group & draw', 'Are you sure?', 'Really sure?'];
 
 function friendlyLockError(message) {
@@ -70,9 +68,11 @@ export async function render(root, ctx) {
   const track = root.querySelector('.lobby-track');
   const status = root.querySelector('.lobby-status');
   const value = root.querySelector('.lobby-progress-value');
+  const section = root.querySelector('.lobby-progress');
   let progress = 12;
   function stepProgress() {
     let label;
+    const before = progress;
     if (progress > 40 && Math.random() < 0.3) {
       progress = Math.max(5, progress - (10 + Math.floor(Math.random() * 25)));
       label = pick(SETBACKS);
@@ -82,7 +82,10 @@ export async function render(root, ctx) {
     }
     fill.style.width = `${progress}%`;
     track.setAttribute('aria-valuenow', String(progress));
-    value.textContent = `${progress}%`;
+    // Show the change, not the total, so each line reads as the reason for the jump.
+    const delta = progress - before;
+    section.classList.toggle('is-falling', delta < 0);
+    value.textContent = delta < 0 ? `▼ −${-delta}%` : `▲ +${delta}%`;
     status.textContent = label;
   }
   stepProgress();

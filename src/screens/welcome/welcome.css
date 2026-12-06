@@ -1,0 +1,24 @@
+/* Welcome screen jokes: shuffling PIN pad and the shy Log in button. */
+.pinpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pinpad.shuffled { animation: pin-shuffle 200ms ease-out; }
+@keyframes pin-shuffle {
+  from { opacity: 0.4; }
+}
+
+/* The browser's blue tap flash is off-palette. */
+.pinpad button { -webkit-tap-highlight-color: transparent; }
+
+#pin { letter-spacing: 0.4em; }
+
+/* Mouse only, matching shy.js: half width leaves room to step aside; touch keeps the full-width button. */
+@media (hover: hover) and (pointer: fine) {
+  .actions.shy > button {
+    flex: 0 0 calc(50% - 4px);
+    transition: transform 200ms ease, background-color 150ms;
+  }
+  .actions.shy > button.dodged { transform: translateX(calc(100% + 8px)); }
+}

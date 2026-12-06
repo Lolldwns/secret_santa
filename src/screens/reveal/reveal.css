@@ -76,7 +76,9 @@
 }
 
 /* The gate button hops sideways inside its zone, like the lobby's lock button. */
-.reveal-gate { display: grid; gap: 8px; }
+.reveal-gate { display: grid; gap: 16px; }
+.reveal-players > li { display: flex; align-items: center; gap: 8px; }
+.reveal-player-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .reveal-gate-zone { display: grid; }
 .reveal-gate-btn {
   justify-self: start;

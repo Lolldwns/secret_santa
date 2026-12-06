@@ -1,0 +1,58 @@
+/* Easter egg overlays. Everything decorative ignores the pointer so screens stay usable underneath. */
+
+.egg-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 1000;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 150ms, transform 150ms;
+}
+.egg-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+.egg-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  color: var(--stone-400);
+}
+.egg-snow > span {
+  position: absolute;
+  left: -2ch;
+  animation: egg-sideways linear infinite both;
+}
+@keyframes egg-sideways {
+  from { transform: translate(0, 0); }
+  to { transform: translate(calc(100vw + 4ch), 12px); }
+}
+/* Reduced motion: the theme zeroes animation durations, so flakes are placed statically by JS instead. */
+@media (prefers-reduced-motion: reduce) {
+  .egg-snow > span { animation: none; }
+}
+
+/* Monochrome theme has no green token; a filter tints whatever is on screen without new colours. */
+html.egg-grinch { filter: sepia(0.7) hue-rotate(55deg) saturate(1.8); }
+html { transition: filter 600ms; }
+
+.egg-note {
+  position: fixed;
+  right: 16px;
+  bottom: 64px;
+  z-index: 1001;
+  width: min(calc(100vw - 32px), 320px);
+  gap: 16px;
+}

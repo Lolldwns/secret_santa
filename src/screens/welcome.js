@@ -1,4 +1,6 @@
-// Placeholder: sign up (name + PIN + join) or log back in. Owned by the welcome agent.
+// Welcome: one Log in button that also signs up newcomers who arrived with the invite link.
+import { startSnow } from './welcome/snow.js';
+
 export async function render(root, ctx) {
   root.innerHTML = `
     <main class="card">
@@ -17,8 +19,7 @@ export async function render(root, ctx) {
         </div>
         <p class="error" role="alert"></p>
         <div class="actions">
-          <button name="action" value="signup">Sign up</button>
-          <button name="action" value="login" class="btn-outline">Log in</button>
+          <button>Log in</button>
         </div>
       </form>
     </main>`;
@@ -26,21 +27,26 @@ export async function render(root, ctx) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const { name, pin } = Object.fromEntries(new FormData(form));
-    const action = e.submitter.value;
+    const invite = ctx.invite();
     try {
-      if (action === 'signup') {
-        const invite = ctx.invite();
-        if (!invite) throw new Error('You need the invite link to sign up.');
-        await ctx.api.signUp(name, pin);
-        await ctx.api.join(name, invite);
-      } else {
+      try {
         await ctx.api.logIn(name, pin);
-        // Covers someone whose sign-up worked but whose join failed (e.g. a mistyped invite link).
-        if (!(await ctx.api.me()) && ctx.invite()) await ctx.api.join(name, ctx.invite());
+      } catch (loginErr) {
+        // No account yet: with an invite, create one; without, the login error is the right answer.
+        if (!invite) throw loginErr;
+        try {
+          await ctx.api.signUp(name, pin);
+        } catch (signUpErr) {
+          // Name exists, so the PIN was wrong: say that, not "name taken". Other failures surface as-is.
+          throw /taken/i.test(signUpErr.message) ? loginErr : signUpErr;
+        }
       }
+      // Covers new players and anyone whose earlier join failed (e.g. a mistyped invite link).
+      if (!(await ctx.api.me()) && invite) await ctx.api.join(name, invite);
       await ctx.refresh();
     } catch (err) {
       root.querySelector('.error').textContent = err.message;
     }
   });
+  return startSnow(root);
 }
